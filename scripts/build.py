@@ -151,7 +151,7 @@ def build_desktop_windows(config="Debug", compiler="msvc"):
         exe_file = None
         if compiler == "msvc":
             run([
-                "cmake", "-G", "Visual Studio 17 2022", "-A", "x64",
+                "cmake", "-G", "Visual Studio 18 2026", "-A", "x64",
                 "-S", ".", "-B", build_dir
             ])
             run(["cmake", "--build", build_dir, "--config", config])

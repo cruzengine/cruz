@@ -1,5 +1,6 @@
 #include "webgl_backend.h"
-#include <cruz/rendering/backends/webgl/webglshader.h>
+#include "webgl_texture.h"
+#include <cruz/rendering/backends/webgl/webgl_shader.h>
 #include <iostream>
 
 EM_BOOL WebGlBackend::ResizeCallback(int, const EmscriptenUiEvent*, void* userData) {
@@ -31,6 +32,9 @@ void WebGlBackend::Initialize() {
     Resize(width, height);
 
     emscripten_set_resize_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, this, EM_FALSE, ResizeCallback);
+
+    glGenVertexArrays(1, &texVAO);
+    glGenBuffers(1, &texVBO);
 }
 
 void WebGlBackend::Resize(int width, int height) {
@@ -52,8 +56,8 @@ void WebGlBackend::SetViewport(int x, int y, int width, int height) {
 
 void WebGlBackend::SetPipeline(const PipelineSettings& settings) {
     if (settings.depthTest) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST);
-    if (settings.blend) { 
-        glEnable(GL_BLEND); 
+    if (settings.blend) {
+        glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     } else glDisable(GL_BLEND);
 }
@@ -79,10 +83,7 @@ void WebGlBackend::SetUniformMat4(Shader* shader, const std::string& name, const
 void WebGlBackend::UploadVertices(const std::vector<Vertex>& verts) {
     if (verts.empty()) return;
 
-    if (vao != 0) {
-        glDeleteBuffers(1, &vbo);
-        glDeleteVertexArrays(1, &vao);
-    }
+    if (vao != 0) { glDeleteBuffers(1, &vbo); glDeleteVertexArrays(1, &vao); }
 
     glGenVertexArrays(1, &vao);
     glGenBuffers(1, &vbo);
@@ -137,4 +138,48 @@ void WebGlBackend::Draw(const std::vector<ColoredVertex>& verts) {
     vertexCount = static_cast<GLsizei>(verts.size());
     coloredVAO = true;
     DrawUploadedVertices();
+}
+
+void WebGlBackend::Draw(const std::vector<TexturedVertex>& vertices) {
+    if (vertices.empty()) return;
+
+    glBindVertexArray(texVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, texVBO);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(TexturedVertex), vertices.data(), GL_DYNAMIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)offsetof(TexturedVertex, r));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)offsetof(TexturedVertex, u));
+    glEnableVertexAttribArray(2);
+
+    glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+}
+
+void WebGlBackend::UploadTexture(Texture* texture) {
+    if (!texture) return;
+
+    auto it = webglTextures.find(texture);
+    if (it != webglTextures.end() && it->second.GetHandle() != 0) return;
+
+    WebGLTexture webglTex(texture);
+    webglTex.Upload();
+    webglTextures.insert_or_assign(texture, std::move(webglTex));
+}
+
+void WebGlBackend::BindTexture(Texture* texture) {
+    if (!texture) { glBindTexture(GL_TEXTURE_2D, 0); return; }
+
+    auto it = webglTextures.find(texture);
+    if (it == webglTextures.end()) {
+        UploadTexture(texture);
+        it = webglTextures.find(texture);
+    }
+
+    it->second.Bind();
+}
+
+void WebGlBackend::UnbindTexture() {
+    glBindTexture(GL_TEXTURE_2D, 0);
 }

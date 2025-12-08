@@ -1,4 +1,4 @@
-#include "webglshader.h"
+#include "webgl_shader.h"
 #include <iostream>
 
 WebGLShader::~WebGLShader() {

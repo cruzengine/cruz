@@ -7,6 +7,7 @@
 #else
 #include "windows_platform.h"
 #include <cruz/rendering/backends/opengl/gl_backend.h>
+#include <chrono>
 #endif
 #include <cruz/core/time.h>
 

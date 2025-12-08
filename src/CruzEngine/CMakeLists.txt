@@ -4,10 +4,6 @@ project(CruzCore VERSION 1.0)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰ VCPKG ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰
-set(VCPKG_TARGET_TRIPLET "x64-windows-static")
-set(CMAKE_TOOLCHAIN_FILE "D:/vcpkg/scripts/buildsystems/vcpkg.cmake")
-
 # ▰▰▰▰▰▰ COLLECTING SOURCE FILES ▰▰▰▰▰▰
 file(GLOB_RECURSE CORE_SOURCES src/cruz/core/*.cpp src/cruz/core/*.h)
 if(NOT CORE_SOURCES)
@@ -32,14 +28,17 @@ if(EMSCRIPTEN)
 else()
     target_compile_definitions(CruzCore PUBLIC GLFW_INCLUDE_NONE)
     find_package(glfw3 CONFIG REQUIRED)
-    find_package(PNG CONFIG REQUIRED)
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/glad glad)
     add_subdirectory(src/cruz/rendering/backends/opengl)
     add_subdirectory(src/cruz/platform/win32)
     
-    target_link_libraries(CruzCore PUBLIC glfw glad PNG::PNG BackendOpenGL WindowsPlatform)
+    target_link_libraries(CruzCore PUBLIC glfw glad BackendOpenGL WindowsPlatform)
 endif()
+
+# ▰▰▰▰▰▰▰▰ GLOBAL  DEPENDENCIES ▰▰▰▰▰▰▰▰
+find_package(PNG REQUIRED)
 
 # ▰▰▰▰▰▰▰▰▰▰▰ RENDERERS ▰▰▰▰▰▰▰▰▰▰▰
 add_subdirectory(src/cruz/rendering/renderers/primitive)
-target_link_libraries(CruzCore PUBLIC PrimitiveRenderer)
+
+target_link_libraries(CruzCore PUBLIC PNG::PNG PrimitiveRenderer)

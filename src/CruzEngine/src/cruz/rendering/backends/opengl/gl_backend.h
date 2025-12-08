@@ -1,11 +1,10 @@
 #pragma once
+
 #include <cruz/core/rendering_backend.h>
 #include <cruz/core/mat4.h>
-#include <cruz/core/texture.h>
 #include <vector>
 #include <glad/glad.h>
-#include <chrono>
-#include <cruz/core/time.h>
+#include "gl_texture.h"
 
 class GlBackend : public RenderingBackend {
 public:
@@ -29,7 +28,6 @@ public:
 
     void BindTexture(Texture* texture) override;
     void UnbindTexture() override;
-
     void UploadTexture(Texture* texture) override;
 
     const Mat4& GetProjection() const override { return projection; }
@@ -42,7 +40,7 @@ private:
     GLuint vbo = 0;
     GLsizei vertexCount = 0;
     bool coloredVAO = false;
-    unsigned int m_currentBoundTexture = 0;
+    GLuint m_currentBoundTexture = 0;
 
     GLuint m_texVAO = 0;
     GLuint m_texVBO = 0;
