@@ -1,47 +1,48 @@
 {
-	"version": 3,
-	"cmakeMinimumRequired": {
-		"major": 3,
-		"minor": 21
-	},
-
-	"configurePresets": [
-		{
-			"name": "desktop",
-			"displayName": "Desktop (Default Compiler)",
-			"description": "Debug build using the system's default compiler (MSVC, GCC, or Clang).",
-			"generator": "Ninja",
-			"binaryDir": "out/desktop",
-			"cacheVariables": {
-				"CMAKE_BUILD_TYPE": "Debug",
-				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-			}
-		},
-		{
-			"name": "emscripten",
-			"displayName": "WebAssembly (Emscripten)",
-			"description": "Release build targeting WebAssembly using the Emscripten toolchain.",
-			"generator": "Ninja",
-			"binaryDir": "out/web",
-			"cacheVariables": {
-				"CMAKE_BUILD_TYPE": "Release",
-				"CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/emscripten.cmake",
-				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-				"BUILD_TARGET": "emscripten"
-			}
-		}
-	],
-
-	"buildPresets": [
-		{
-			"name": "desktop",
-			"displayName": "Build Desktop (Default)",
-			"configurePreset": "desktop"
-		},
-		{
-			"name": "emscripten",
-			"displayName": "Build WebAssembly",
-			"configurePreset": "emscripten"
-		}
-	]
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "x64-windows-debug",
+      "hidden": false,
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/out/build/x64-Debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "D:/vcpkg/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static",
+        "CMAKE_CXX_STANDARD": "20"
+      }
+    },
+    {
+      "name": "x64-windows-release",
+      "hidden": false,
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/out/build/x64-Release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "D:/vcpkg/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static",
+        "CMAKE_CXX_STANDARD": "20"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "x64-windows-debug",
+      "configurePreset": "x64-windows-debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "x64-windows-release",
+      "configurePreset": "x64-windows-release",
+      "configuration": "Release"
+    }
+  ]
 }

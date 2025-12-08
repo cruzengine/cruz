@@ -1,0 +1,10 @@
+{
+	"name": "cruz",
+	"version": "1.0.0",
+	"description": "Cruz Engine vcpkg dependencies file",
+	"dependencies": [
+		"glfw3",
+		"libpng",
+		"zlib"
+	]
+}
