@@ -1,9 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 project(CruzGui)
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
 file(GLOB_RECURSE GUI_SOURCES src/*.cpp)
 
 add_executable(CruzGui ${GUI_SOURCES})

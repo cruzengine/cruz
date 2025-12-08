@@ -1,8 +1,6 @@
 ﻿# ▰▰▰▰▰▰▰▰▰▰▰ PROJECT SETUP ▰▰▰▰▰▰▰▰▰▰▰
 cmake_minimum_required(VERSION 3.21)
 project(CruzCore VERSION 1.0)
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ▰▰▰▰▰▰ COLLECTING SOURCE FILES ▰▰▰▰▰▰
 file(GLOB_RECURSE CORE_SOURCES src/cruz/core/*.cpp src/cruz/core/*.h)
@@ -15,6 +13,8 @@ target_include_directories(CruzCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # ▰▰▰▰▰▰▰▰▰▰▰▰ EMSCRIPTEN ▰▰▰▰▰▰▰▰▰▰▰▰
 if(EMSCRIPTEN)
+
+    message("COMPILING USING EMSCRIPTEN")
     get_filename_component(EMSCRIPTEN_INCLUDE "${CMAKE_SOURCE_DIR}/../thirdparty/upstream/emscripten/cache/sysroot/include" ABSOLUTE)
     target_include_directories(CruzCore PUBLIC "${EMSCRIPTEN_INCLUDE}")
     target_compile_definitions(CruzCore PUBLIC EMSCRIPTEN)

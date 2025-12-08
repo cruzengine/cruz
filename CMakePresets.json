@@ -31,6 +31,30 @@
         "VCPKG_TARGET_TRIPLET": "x64-windows-static",
         "CMAKE_CXX_STANDARD": "20"
       }
+    },
+    {
+      "name": "wasm-release",
+      "hidden": false,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/wasm-Release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "D:/vcpkg/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "wasm32-emscripten",
+        "CMAKE_CXX_STANDARD": "20"
+      }
+    },
+    {
+      "name": "wasm-debug",
+      "hidden": false,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/wasm-Debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "D:/vcpkg/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "wasm32-emscripten",
+        "CMAKE_CXX_STANDARD": "20"
+      }
     }
   ],
   "buildPresets": [
@@ -43,6 +67,16 @@
       "name": "x64-windows-release",
       "configurePreset": "x64-windows-release",
       "configuration": "Release"
+    },
+    {
+      "name": "wasm-release",
+      "configurePreset": "wasm-release",
+      "configuration": "Release"
+    },
+    {
+      "name": "wasm-debug",
+      "configurePreset": "wasm-debug",
+      "configuration": "Debug"
     }
   ]
 }
