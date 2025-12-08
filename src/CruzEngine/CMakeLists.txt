@@ -1,6 +1,10 @@
 ﻿# ▰▰▰▰▰▰▰▰▰▰▰ PROJECT SETUP ▰▰▰▰▰▰▰▰▰▰▰
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 4.1)
 project(CruzCore VERSION 1.0)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # ▰▰▰▰▰▰ COLLECTING SOURCE FILES ▰▰▰▰▰▰
 file(GLOB_RECURSE CORE_SOURCES src/cruz/core/*.cpp src/cruz/core/*.h)
@@ -13,16 +17,18 @@ target_include_directories(CruzCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # ▰▰▰▰▰▰▰▰▰▰▰▰ EMSCRIPTEN ▰▰▰▰▰▰▰▰▰▰▰▰
 if(EMSCRIPTEN)
-
     message("COMPILING USING EMSCRIPTEN")
-    get_filename_component(EMSCRIPTEN_INCLUDE "${CMAKE_SOURCE_DIR}/../thirdparty/upstream/emscripten/cache/sysroot/include" ABSOLUTE)
-    target_include_directories(CruzCore PUBLIC "${EMSCRIPTEN_INCLUDE}")
+
     target_compile_definitions(CruzCore PUBLIC EMSCRIPTEN)
 
     add_subdirectory(src/cruz/rendering/backends/webgl)
     add_subdirectory(src/cruz/platform/web)
-
     target_link_libraries(CruzCore PUBLIC BackendWebGL WebPlatform)
+
+    if(DEFINED ENV{EMSDK})
+        message("Emscripten SDK detected at: $ENV{EMSDK}")
+        target_include_directories(CruzCore PUBLIC $ENV{EMSDK}/upstream/emscripten/cache/sysroot/include)
+    endif()
 
 # ▰▰▰▰▰▰▰▰▰▰▰▰▰ DESKTOP ▰▰▰▰▰▰▰▰▰▰▰▰▰
 else()
@@ -36,9 +42,12 @@ else()
 endif()
 
 # ▰▰▰▰▰▰▰▰ GLOBAL  DEPENDENCIES ▰▰▰▰▰▰▰▰
-find_package(PNG REQUIRED)
-
+if(EMSCRIPTEN)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -s USE_LIBPNG=1")
+else()
+    find_package(PNG CONFIG REQUIRED)
+endif()
 # ▰▰▰▰▰▰▰▰▰▰▰ RENDERERS ▰▰▰▰▰▰▰▰▰▰▰
 add_subdirectory(src/cruz/rendering/renderers/primitive)
 
-target_link_libraries(CruzCore PUBLIC PNG::PNG PrimitiveRenderer)
+target_link_libraries(CruzCore PUBLIC PrimitiveRenderer png)
