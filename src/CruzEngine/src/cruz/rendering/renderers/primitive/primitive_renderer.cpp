@@ -102,10 +102,8 @@ void PrimitiveRenderer::DrawQuad(float x, float y, float width, float height, co
     m_vertices.push_back({x, y + height, z, color[0], color[1], color[2], color[3]});
 }
 
-void PrimitiveRenderer::DrawTexturedQuad(float x, float y, float width, float height, Texture* texture)
+void PrimitiveRenderer::DrawTexturedQuad(float x, float y, float width, float height, const Texture* texture)
 {
-    if (!texture) return;
-
     float hw = width * 0.5f;
     float hh = height * 0.5f;
 
@@ -152,7 +150,7 @@ void PrimitiveRenderer::Flush()
     if (!m_texVertices.empty())
     {
         if (m_currentTexture)
-            m_backend->BindTexture(m_currentTexture);
+            m_backend->BindTexture(*m_currentTexture);
 
         m_backend->UseShader(m_shaderTexture);
         Mat4 vp = camera->GetVPMatrix();

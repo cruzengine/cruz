@@ -37,10 +37,10 @@ public:
     virtual void UploadVertices(const std::vector<Vertex>& vertices) = 0;
     virtual void DrawUploadedVertices() = 0;
 
-    virtual void BindTexture(Texture* texture) = 0;
+    virtual void BindTexture(const Texture& texture) = 0;
     virtual void UnbindTexture() = 0;
 
-    virtual void UploadTexture(Texture* texture) = 0;
+    virtual void UploadTexture(const Texture& texture) = 0;
 
     void SetPlatform(Platform* platform) { this->platform = platform; }
     Platform* GetPlatform() { return this->platform; }

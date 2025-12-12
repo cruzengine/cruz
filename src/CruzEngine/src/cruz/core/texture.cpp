@@ -9,8 +9,7 @@ Texture::Texture(const std::string& name, int width, int height, std::vector<uns
 }
 
 Texture* Texture::LoadFromPNG(const std::string& path, const std::string& name) {
-    FILE* fp = nullptr;
-    fopen_s(&fp, path.c_str(), "rb");
+    FILE* fp = fopen(path.c_str(), "rb");
     if (!fp) {
         std::cerr << "Failed to open PNG file: " << path << std::endl;
         return nullptr;
@@ -57,4 +56,16 @@ Texture* Texture::LoadFromPNG(const std::string& path, const std::string& name) 
     fclose(fp);
 
     return new Texture(name, width, height, std::move(data));
+}
+
+const std::vector<unsigned char>& Texture::GetData() const {
+    return m_data;
+}
+
+int Texture::GetWidth() const {
+    return m_width;
+}
+
+int Texture::GetHeight() const {
+    return m_height;
 }

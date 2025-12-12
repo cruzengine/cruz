@@ -2,16 +2,16 @@
 #include <string>
 #include <vector>
 #include <cruz/core/asset.h>
+#include <optional>
 
 class Texture : public Asset {
 public:
     Texture(const std::string& name, int width, int height, std::vector<unsigned char>&& data);
-
-    int GetWidth() const { return m_width; }
-    int GetHeight() const { return m_height; }
-    const std::vector<unsigned char>& GetData() const { return m_data; }
-
     static Texture* LoadFromPNG(const std::string& path, const std::string& name);
+
+    int GetWidth() const;
+    int GetHeight() const;
+    const std::vector<unsigned char>& GetData() const;
 
 private:
     int m_width;

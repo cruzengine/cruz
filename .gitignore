@@ -6,8 +6,10 @@
 !.vscode/launch.json
 !.vscode/extensions.json
 
-**/out/
-**/build/
+out/
+build/
+out-emscripten/
+
 vcpkg_installed/
 CMakeFiles/
 CMakeCache.txt

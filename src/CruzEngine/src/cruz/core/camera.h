@@ -1,4 +1,5 @@
 #pragma once
+
 #include <cruz/core/mat4.h>
 
 class Camera {

@@ -43,11 +43,14 @@ endif()
 
 # ▰▰▰▰▰▰▰▰ GLOBAL  DEPENDENCIES ▰▰▰▰▰▰▰▰
 if(EMSCRIPTEN)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -s USE_LIBPNG=1")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -s USE_LIBPNG=1 -sUSE_ZLIB=1")
+    target_link_libraries(CruzCore PUBLIC png z)
 else()
-    find_package(PNG CONFIG REQUIRED)
+    find_package(PNG REQUIRED)
+    target_link_libraries(CruzCore PUBLIC PNG::PNG)
 endif()
+
 # ▰▰▰▰▰▰▰▰▰▰▰ RENDERERS ▰▰▰▰▰▰▰▰▰▰▰
 add_subdirectory(src/cruz/rendering/renderers/primitive)
 
-target_link_libraries(CruzCore PUBLIC PrimitiveRenderer png)
+target_link_libraries(CruzCore PUBLIC PrimitiveRenderer)

@@ -1,17 +1,15 @@
 #pragma once
-#include <cruz/core/texture.h>
 #include <glad/glad.h>
+#include <cruz/core/texture.h>
 
 class GlTexture {
 public:
-    GlTexture(Texture* cpuTexture);
+    GlTexture();
     ~GlTexture();
-
-    void Upload();
-    bool IsUploaded() const { return m_handle != 0; }
-    GLuint GetHandle() const { return m_handle; }
+    void Upload(const Texture& tex);
+    GLuint GetHandle() const;
+    bool IsUploaded() const;
 
 private:
-    Texture* cpuTexture;
-    GLuint m_handle = 0;
+    GLuint handle = 0;
 };

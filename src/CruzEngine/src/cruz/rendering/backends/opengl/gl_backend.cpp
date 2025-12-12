@@ -1,22 +1,14 @@
 #include "gl_backend.h"
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include <cruz/rendering/backends/opengl/gl_shader.h>
-#include <iostream>
+#include "gl_shader.h"
 
 void GlBackend::Initialize() {
-    if (!platform) {
-        std::cerr << "Platform not set!\n";
-        return;
-    }
-
     platform->MakeContextCurrent();
-    if (!gladLoadGLLoader((GLADloadproc)platform->GetProcAddress())) {
-        std::cerr << "Failed to initialize GLAD\n";
-        return;
-    }
+    gladLoadGLLoader((GLADloadproc)platform->GetProcAddress());
 
     glEnable(GL_MULTISAMPLE);
+
     glGenVertexArrays(1, &m_texVAO);
     glGenBuffers(1, &m_texVBO);
 
@@ -25,13 +17,15 @@ void GlBackend::Initialize() {
     });
 }
 
+const Mat4& GlBackend::GetProjection() const {
+    return m_projection;
+}
+
 void GlBackend::Resize(int width, int height) {
-    if (width <= 0 || height <= 0) return;
-    glViewport(0, 0, width, height);
+    if (width > 0 && height > 0) glViewport(0, 0, width, height);
 }
 
 void GlBackend::Update(float dt) {
-    if (!platform) return;
     if (platform->WindowShouldClose()) return;
     if (platform->GetKeyPressed(GLFW_KEY_ESCAPE)) platform->SetWindowShouldClose(true);
 }
@@ -47,7 +41,10 @@ void GlBackend::SetViewport(int x, int y, int w, int h) {
 
 void GlBackend::SetPipeline(const PipelineSettings& s) {
     if (s.depthTest) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST);
-    if (s.blend) { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
+    if (s.blend) {
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
     else glDisable(GL_BLEND);
 }
 
@@ -58,28 +55,48 @@ Shader* GlBackend::CreateShader(const std::string& vs, const std::string& fs) {
 }
 
 void GlBackend::UseShader(Shader* shader) {
-    if (!shader) return;
-    GLShader* glShader = dynamic_cast<GLShader*>(shader);
-    if (glShader) glShader->Use();
+    GLShader* gls = (GLShader*)shader;
+    gls->Use();
 }
 
 void GlBackend::SetUniformMat4(Shader* shader, const std::string& name, const Mat4& mat) {
-    if (!shader) return;
-    GLShader* glShader = dynamic_cast<GLShader*>(shader);
-    if (glShader) glShader->SetUniformMat4(name, mat.data);
+    GLShader* gls = (GLShader*)shader;
+    gls->SetUniformMat4(name, mat.data);
 }
 
 void GlBackend::Draw(const std::vector<Vertex>& verts) {
     if (verts.empty()) return;
     UploadVertices(verts);
-    coloredVAO = false;
     DrawUploadedVertices();
+}
+
+void GlBackend::UploadVertices(const std::vector<Vertex>& verts) {
+    if (vao) {
+        glDeleteBuffers(1, &vbo);
+        glDeleteVertexArrays(1, &vao);
+    }
+
+    glGenVertexArrays(1, &vao);
+    glGenBuffers(1, &vbo);
+
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, verts.size() * sizeof(Vertex), verts.data(), GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
 }
 
 void GlBackend::Draw(const std::vector<ColoredVertex>& verts) {
     if (verts.empty()) return;
 
-    if (vao != 0) { glDeleteBuffers(1, &vbo); glDeleteVertexArrays(1, &vao); }
+    if (vao) {
+        glDeleteBuffers(1, &vbo);
+        glDeleteVertexArrays(1, &vao);
+    }
 
     glGenVertexArrays(1, &vao);
     glGenBuffers(1, &vbo);
@@ -94,93 +111,63 @@ void GlBackend::Draw(const std::vector<ColoredVertex>& verts) {
     glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void*)offsetof(ColoredVertex, r));
     glEnableVertexAttribArray(1);
 
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
 
-    vertexCount = GLsizei(verts.size());
-    coloredVAO = true;
-    DrawUploadedVertices();
+    glDrawArrays(GL_TRIANGLES, 0, verts.size());
 }
 
-void GlBackend::Draw(const std::vector<TexturedVertex>& vertices)
-{
-    if (vertices.empty()) return;
+void GlBackend::Draw(const std::vector<TexturedVertex>& verts) {
+    if (verts.empty()) return;
 
     glBindVertexArray(m_texVAO);
     glBindBuffer(GL_ARRAY_BUFFER, m_texVBO);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(TexturedVertex), vertices.data(), GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, verts.size() * sizeof(TexturedVertex), verts.data(), GL_DYNAMIC_DRAW);
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)0);
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)(offsetof(TexturedVertex, r)));
+
+    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)offsetof(TexturedVertex, r));
     glEnableVertexAttribArray(1);
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)(offsetof(TexturedVertex, u)));
+
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)offsetof(TexturedVertex, u));
     glEnableVertexAttribArray(2);
 
-    glDrawArrays(GL_TRIANGLES, 0, vertices.size());
-}
-
-void GlBackend::UploadVertices(const std::vector<Vertex>& verts) {
-    if (verts.empty()) return;
-    if (vao != 0) { glDeleteBuffers(1, &vbo); glDeleteVertexArrays(1, &vao); }
-
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
-
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, verts.size() * sizeof(Vertex), verts.data(), GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
-
-    vertexCount = GLsizei(verts.size());
-    coloredVAO = false;
+    glDrawArrays(GL_TRIANGLES, 0, verts.size());
 }
 
 void GlBackend::DrawUploadedVertices() {
-    if (vao == 0) return;
+    if (!vao) return;
     glBindVertexArray(vao);
-    glDrawArrays(GL_TRIANGLES, 0, vertexCount);
+    glDrawArrays(GL_TRIANGLES, 0, GLsizei(3));
     glBindVertexArray(0);
 }
 
-void GlBackend::BindTexture(Texture* texture) {
-    GlTexture* tex = dynamic_cast<GlTexture*>(texture);
-    if (!tex) {
-        glBindTexture(GL_TEXTURE_2D, 0);
-        m_currentBoundTexture = 0;
-        return;
-    }
+void GlBackend::UploadTexture(const Texture& tex) {
+    auto& gpu = gpuTextures[&tex];
+    if (!gpu.IsUploaded()) gpu.Upload(tex);
+}
 
-    if (!tex->IsUploaded())
-        tex->Upload();
+void GlBackend::BindTexture(const Texture& tex) {
+    auto& gpu = gpuTextures[&tex];
+    if (!gpu.IsUploaded()) gpu.Upload(tex);
 
-    if (m_currentBoundTexture != tex->GetHandle()) {
-        glBindTexture(GL_TEXTURE_2D, tex->GetHandle());
-        m_currentBoundTexture = tex->GetHandle();
+    GLuint h = gpu.GetHandle();
+    if (h != currentTexture) {
+        glBindTexture(GL_TEXTURE_2D, h);
+        currentTexture = h;
     }
 }
 
 void GlBackend::UnbindTexture() {
-    if (m_currentBoundTexture != 0) {
+    if (currentTexture != 0) {
         glBindTexture(GL_TEXTURE_2D, 0);
-        m_currentBoundTexture = 0;
+        currentTexture = 0;
     }
 }
 
-void GlBackend::UploadTexture(Texture* texture) {
-    GlTexture* tex = dynamic_cast<GlTexture*>(texture);
-    if (tex && !tex->IsUploaded())
-        tex->Upload();
-}
-
 GlBackend::~GlBackend() {
-    if (vao != 0) glDeleteVertexArrays(1, &vao);
-    if (vbo != 0) glDeleteBuffers(1, &vbo);
-    if (m_texVAO != 0) glDeleteVertexArrays(1, &m_texVAO);
-    if (m_texVBO != 0) glDeleteBuffers(1, &m_texVBO);
+    if (vao) glDeleteVertexArrays(1, &vao);
+    if (vbo) glDeleteBuffers(1, &vbo);
+    if (m_texVAO) glDeleteVertexArrays(1, &m_texVAO);
+    if (m_texVBO) glDeleteBuffers(1, &m_texVBO);
 }

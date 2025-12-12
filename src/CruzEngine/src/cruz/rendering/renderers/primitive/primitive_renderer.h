@@ -27,7 +27,7 @@ public:
     void EndFrame();
 
     void DrawQuad(float x, float y, float width, float height, const std::array<float, 4>& color);
-    void DrawTexturedQuad(float x, float y, float width, float height, Texture* texture);
+    void DrawTexturedQuad(float x, float y, float width, float height, const Texture* texture);
     void DrawLine(float x1, float y1, float x2, float y2, const std::array<float, 4>& color);
     void DrawPoint(float x, float y, float size, const std::array<float, 4>& color);
 
@@ -43,5 +43,5 @@ private:
     std::vector<ColoredVertex> m_vertices;
     std::vector<TexturedVertex> m_texVertices;
 
-    Texture* m_currentTexture = nullptr;
+    const Texture* m_currentTexture = nullptr;
 };

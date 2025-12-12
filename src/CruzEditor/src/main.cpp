@@ -27,12 +27,12 @@ int main() {
         camera.height = float(newH);
     });
 
-    Texture* texture = Texture::LoadFromPNG("asd.png", "ASDTexture");
+    const Texture* texture = Texture::LoadFromPNG("asd.png", "ASDTexture");
     if (!texture) {
         std::cerr << "Failed to load texture!" << std::endl;
         return -1;
     }
-    backend->UploadTexture(texture);
+    backend->UploadTexture(*texture);
 
     Vector2 quadPos(0.0f, 0.0f);
     Vector2 quadVel(0.0f, 0.0f);
@@ -61,7 +61,7 @@ int main() {
         quadVel -= quadVel * damping * dt;
         quadPos += quadVel * dt;
 
-        backend->BindTexture(texture);
+        backend->BindTexture(*texture);
         primitive.DrawTexturedQuad(quadPos.x, quadPos.y, 100.0f, 100.0f, texture);
         backend->UnbindTexture();
 
