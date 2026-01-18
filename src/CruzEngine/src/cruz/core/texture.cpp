@@ -1,4 +1,4 @@
-#include "texture.h"
+#include <cruz/core/texture.h>
 #include <png.h>
 #include <cstdio>
 #include <iostream>

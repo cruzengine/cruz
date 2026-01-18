@@ -1,4 +1,4 @@
-#include "orthographic_camera.h"
+#include <cruz/core/orthographic_camera.h>
 #include <cmath>
 
 OrthographicCamera::OrthographicCamera(float width, float height)

@@ -1,11 +1,11 @@
-#include "application.h"
+#include <cruz/core/application.h>
 
 #if defined(EMSCRIPTEN)
 #include "web_platform.h"
 #include "webgl_backend.h"
 #include <emscripten/emscripten.h>
 #else
-#include "windows_platform.h"
+#include <cruz/platform/win32/windows_platform.h>
 #include <cruz/rendering/backends/opengl/gl_backend.h>
 #include <chrono>
 #endif

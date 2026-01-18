@@ -1,4 +1,4 @@
-#include "time.h"
+#include <cruz/core/time.h>
 
 float Time::deltaTime = 0.0f;
 

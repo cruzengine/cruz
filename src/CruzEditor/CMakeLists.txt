@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.15)
 project(CruzGui)
 
 file(GLOB_RECURSE GUI_SOURCES src/*.cpp)
-
 add_executable(CruzGui ${GUI_SOURCES})
+
 target_link_libraries(CruzGui PRIVATE CruzCore)
 
 if(EMSCRIPTEN)

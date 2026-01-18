@@ -1,4 +1,4 @@
-#include "windows_platform.h"
+#include <cruz/platform/win32/windows_platform.h>
 
 WindowsPlatform::WindowsPlatform(int width, int height, const std::string& title) {
     InitializeWindow(width, height, title);

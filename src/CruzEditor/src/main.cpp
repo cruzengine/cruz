@@ -5,10 +5,25 @@
 #include <cmath>
 #include <cruz/core/vector.h>
 #include <iostream>
+//#include "ClrHost.h"
+
+//void clrTest() {
+//    ClrHost::Initialize("D:/cruz/out/build/x64-Debug/bin/Debug/DotnetClrRuntimeTestProject.runtimeconfig.json");
+//    
+//    bool success = ClrHost::LoadAssemblyAndGetMain(
+//        "D:/cruz/out/build/x64-Debug/bin/Debug/DotnetClrRuntimeTestProject.dll",
+//        "DotnetClrRuntimeTestProject.DotnetClrRuntimeTestProjectClass",
+//        "Run"
+//    );
+//    
+//    if (!success) std::cerr << "Failed to load assembly or get function pointer\n";
+//    else std::cout << "Successfully loaded assembly\n";
+//
+//    ClrHost::ExecuteMain();
+//}
 
 int main() {
     Application app(800, 600, "Primitive Example");
-
     auto backend = app.GetBackend();
     auto platform = backend->GetPlatform();
 
@@ -54,6 +69,7 @@ int main() {
         if (platform->GetKey(KeyCode::S)) inputAccel.y -= accel;
         if (platform->GetKey(KeyCode::D)) inputAccel.x += accel;
         if (platform->GetKey(KeyCode::A)) inputAccel.x -= accel;
+
 
         quadVel += inputAccel * dt;
         float speed = quadVel.length();

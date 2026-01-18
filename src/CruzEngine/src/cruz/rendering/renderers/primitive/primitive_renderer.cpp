@@ -1,4 +1,4 @@
-#include "primitive_renderer.h"
+#include <cruz/rendering/renderers/primitive/primitive_renderer.h>
 
 PrimitiveRenderer::PrimitiveRenderer(RenderingBackend* backend, Camera* cam)
     : m_backend(backend), camera(cam)
@@ -37,7 +37,6 @@ void PrimitiveRenderer::Initialize()
     )";
 
     m_shaderColor = m_backend->CreateShader(vertexSrcColor, fragmentSrcColor);
-
     const char* vertexSrcTex = R"(
         layout(location = 0) in vec3 aPos;
         layout(location = 1) in vec4 aColor;

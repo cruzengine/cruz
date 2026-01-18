@@ -1,4 +1,4 @@
-#include "gl_shader.h"
+#include <cruz/rendering/backends/opengl/gl_shader.h>
 #include <iostream>
 
 GLShader::~GLShader() {

@@ -1,7 +1,7 @@
-#include "gl_backend.h"
+#include <cruz/rendering/backends/opengl/gl_backend.h>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include "gl_shader.h"
+#include <cruz/rendering/backends/opengl/gl_shader.h>
 
 void GlBackend::Initialize() {
     platform->MakeContextCurrent();
@@ -114,6 +114,7 @@ void GlBackend::Draw(const std::vector<ColoredVertex>& verts) {
     glBindVertexArray(0);
 
     glDrawArrays(GL_TRIANGLES, 0, verts.size());
+
 }
 
 void GlBackend::Draw(const std::vector<TexturedVertex>& verts) {

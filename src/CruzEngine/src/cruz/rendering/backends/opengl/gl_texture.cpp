@@ -1,4 +1,4 @@
-#include "gl_texture.h"
+#include <cruz/rendering/backends/opengl/gl_texture.h>
 
 GlTexture::GlTexture() {}
 

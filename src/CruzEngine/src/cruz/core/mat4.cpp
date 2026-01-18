@@ -1,4 +1,4 @@
-#include "mat4.h"
+#include <cruz/core/mat4.h>
 
 Mat4::Mat4() {
     for (int i = 0; i < 16; ++i) data[i] = 0.0f;
