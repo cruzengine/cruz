@@ -1,4 +1,5 @@
 #include <cruz/core/application.h>
+#include <cruz/core/time.h>
 
 #if defined(EMSCRIPTEN)
 #include "web_platform.h"
@@ -9,7 +10,6 @@
 #include <cruz/rendering/backends/opengl/gl_backend.h>
 #include <chrono>
 #endif
-#include <cruz/core/time.h>
 
 static Application *g_app = nullptr;
 
@@ -55,9 +55,7 @@ void Application::Run()
     static double s_lastTime = 0.0;
     s_lastTime = emscripten_get_now() / 1000.0;
 
-    // Główna pętla przeglądarkowa
-    auto mainLoop = []()
-    {
+    auto mainLoop = []() {
         double now = emscripten_get_now() / 1000.0;
         static double lastTime = now;
 
@@ -80,8 +78,7 @@ void Application::Run()
     using clock = std::chrono::high_resolution_clock;
     auto lastTime = clock::now();
 
-    while (!m_platform->WindowShouldClose())
-    {
+    while (!m_platform->WindowShouldClose()) {
         auto now = clock::now();
         float dt = std::chrono::duration<float>(now - lastTime).count();
         lastTime = now;

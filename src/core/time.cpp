@@ -2,12 +2,10 @@
 
 float Time::deltaTime = 0.0f;
 
-void Time::SetDeltaTime(float dt)
-{
+void Time::SetDeltaTime(float dt) {
     deltaTime = dt;
 }
 
-float Time::GetDeltaTime()
-{
+float Time::GetDeltaTime() {
     return deltaTime;
 }

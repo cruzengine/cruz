@@ -1,18 +1,14 @@
 #include <cruz/rendering/renderers/primitive/primitive_renderer.h>
 
 PrimitiveRenderer::PrimitiveRenderer(RenderingBackend* backend, Camera* cam)
-    : m_backend(backend), camera(cam)
-{
-}
+    : m_backend(backend), camera(cam) {}
 
-PrimitiveRenderer::~PrimitiveRenderer()
-{
+PrimitiveRenderer::~PrimitiveRenderer() {
     delete m_shaderColor;
     delete m_shaderTexture;
 }
 
-void PrimitiveRenderer::Initialize()
-{
+void PrimitiveRenderer::Initialize() {
     if (!m_backend) {
         std::cerr << "PrimitiveRenderer: Backend not set!\n";
         return;
@@ -65,32 +61,27 @@ void PrimitiveRenderer::Initialize()
     m_shaderTexture = m_backend->CreateShader(vertexSrcTex, fragmentSrcTex);
 }
 
-void PrimitiveRenderer::Clear(const std::array<float, 4>& color)
-{
+void PrimitiveRenderer::Clear(const std::array<float, 4>& color) {
     if (!m_backend) return;
     m_backend->Clear(color.data());
 }
 
-void PrimitiveRenderer::SetPipeline(const PrimitiveSettings& settings)
-{
+void PrimitiveRenderer::SetPipeline(const PrimitiveSettings& settings) {
     if (!m_backend) return;
     m_backend->SetPipeline({settings.depthTest, settings.blend});
 }
 
-void PrimitiveRenderer::BeginFrame()
-{
+void PrimitiveRenderer::BeginFrame() {
     m_vertices.clear();
     m_texVertices.clear();
     m_currentTexture = nullptr;
 }
 
-void PrimitiveRenderer::EndFrame()
-{
+void PrimitiveRenderer::EndFrame() {
     Flush();
 }
 
-void PrimitiveRenderer::DrawQuad(float x, float y, float width, float height, const std::array<float, 4>& color)
-{
+void PrimitiveRenderer::DrawQuad(float x, float y, float width, float height, const std::array<float, 4>& color) {
     float z = 0.0f;
     m_vertices.push_back({x, y, z, color[0], color[1], color[2], color[3]});
     m_vertices.push_back({x + width, y, z, color[0], color[1], color[2], color[3]});
@@ -101,8 +92,7 @@ void PrimitiveRenderer::DrawQuad(float x, float y, float width, float height, co
     m_vertices.push_back({x, y + height, z, color[0], color[1], color[2], color[3]});
 }
 
-void PrimitiveRenderer::DrawTexturedQuad(float x, float y, float width, float height, const Texture* texture)
-{
+void PrimitiveRenderer::DrawTexturedQuad(float x, float y, float width, float height, const Texture* texture) {
     float hw = width * 0.5f;
     float hh = height * 0.5f;
 
@@ -121,20 +111,17 @@ void PrimitiveRenderer::DrawTexturedQuad(float x, float y, float width, float he
     m_currentTexture = texture;
 }
 
-void PrimitiveRenderer::DrawLine(float x1, float y1, float x2, float y2, const std::array<float, 4>& color)
-{
+void PrimitiveRenderer::DrawLine(float x1, float y1, float x2, float y2, const std::array<float, 4>& color) {
     float z = 0.0f;
     m_vertices.push_back({x1, y1, z, color[0], color[1], color[2], color[3]});
     m_vertices.push_back({x2, y2, z, color[0], color[1], color[2], color[3]});
 }
 
-void PrimitiveRenderer::DrawPoint(float x, float y, float size, const std::array<float, 4>& color)
-{
+void PrimitiveRenderer::DrawPoint(float x, float y, float size, const std::array<float, 4>& color) {
     DrawQuad(x - size / 2.0f, y - size / 2.0f, size, size, color);
 }
 
-void PrimitiveRenderer::Flush()
-{
+void PrimitiveRenderer::Flush() {
     if (!m_backend) return;
 
     if (!m_vertices.empty())
